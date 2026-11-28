@@ -22,9 +22,12 @@
 <h2>1. Install</h2>
 <ol>
   <li>Download <a href="https://github.com/mohjaafar/camvia/releases/latest/download/Camvia-Setup.exe">Camvia-Setup.exe</a> and run it.</li>
-  <li>If Windows shows <b>“Windows protected your PC”</b>: click <b>More info</b>, then <b>Run anyway</b>. Camvia is new, so Microsoft SmartScreen doesn't know it yet.</li>
+  <li>If Edge says <b>“Camvia-Setup.exe isn't commonly downloaded”</b>: point at the download, click <b>…</b> → <b>Keep</b> → <b>Show more</b> → <b>Keep anyway</b>.</li>
+  <li>If Windows shows <b>“Windows protected your PC”</b>: click <b>More info</b>, then <b>Run anyway</b>.</li>
   <li>Allow the installer to make changes (it registers the “Camvia Camera” for all apps and allows Camvia on private networks in the firewall).</li>
 </ol>
+
+<div class="note"><b>Why these warnings?</b> Windows warns about every new program until enough people have installed it. It is not a virus warning. Camvia is the same file that is published on GitHub, and it only installs the virtual camera and a firewall rule for your home network.</div>
 
 <h2>2. Activate</h2>
 <p>Open Camvia and paste the license key from your purchase email (it starts with <code>CAMVIA</code>), then click <b>Activate</b>. One key works on 2 PCs.</p>
@@ -32,10 +35,9 @@
 
 <h2>3. Connect your iPhone</h2>
 <ol>
-  <li>Make sure the iPhone and the PC are on the <b>same Wi-Fi</b>.</li>
+  <li>Make sure the iPhone and the PC are on the <b>same Wi-Fi</b> and have internet.</li>
   <li>Scan the QR code in the Camvia window with the iPhone's Camera app and open the link.</li>
-  <li>Safari shows “This Connection Is Not Private” the first time, because the connection is secured with a certificate made on your own PC. Tap <b>Show Details</b> → <b>visit this website</b>.</li>
-  <li>Tap <b>Start</b> and allow camera access.</li>
+  <li>The page says <b>Connected</b>. Tap <b>Start</b> and allow camera access.</li>
 </ol>
 <p>Tip: the rear camera is noticeably sharper than the front one. Put the iPhone on a small stand behind your laptop and tap <b>Switch camera</b>.</p>
 
@@ -48,14 +50,19 @@
 <p>If the meeting app was already open before you installed Camvia, restart it once.</p>
 
 <h2>Troubleshooting</h2>
-<h3>The page doesn't open on the iPhone</h3>
+<h3>The iPhone page says “Can't find Camvia”</h3>
+<ul>
+  <li>Make sure Camvia is open on the PC and both devices have internet (the first handshake goes through the internet; the video itself stays in your home network).</li>
+  <li>If you clicked <b>New link</b> in Camvia, scan the new QR code; old links stop working.</li>
+</ul>
+<h3>“Connected”, but the video doesn't start</h3>
 <ul>
   <li>Check that both devices are on the same Wi-Fi (not a guest network).</li>
   <li>In Windows, your Wi-Fi must be set to <b>Private network</b> (Settings → Network &amp; internet → Wi-Fi → your network → Private). Public networks block incoming connections.</li>
-  <li>Try another address from the drop-down in the Camvia window.</li>
+  <li>Some company or hotel networks keep devices apart. Use your home Wi-Fi or your iPhone's hotspot with the PC connected to it.</li>
 </ul>
 <h3>The camera doesn't start in Safari</h3>
-<p>Install the security certificate once: on the Camvia page tap <b>Install the security certificate</b>, then on the iPhone go to Settings → <b>Profile Downloaded</b> → Install, and Settings → General → About → <b>Certificate Trust Settings</b> → turn on <b>Camvia Local CA</b>.</p>
+<p>On the iPhone, open Settings → Apps → Safari → <b>Camera</b> → <b>Allow</b>, then reload the page.</p>
 <h3>Camvia Camera is missing in my meeting app</h3>
 <p>Restart the meeting app. In Windows Settings → Privacy &amp; security → Camera, make sure apps may use the camera. Reinstalling Camvia registers the camera again.</p>
 <h3>The picture stutters</h3>

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Camvia">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<title>Camvia</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: #0f1115; color: #e8eaed;
+         font: 16px/1.5 -apple-system, "SF Arabic", system-ui, sans-serif;
+         display: flex; flex-direction: column; padding: env(safe-area-inset-top) 12px env(safe-area-inset-bottom); }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 2px 0; }
+  header img { width: 28px; height: 28px; border-radius: 7px; }
+  header b { font-size: 20px; letter-spacing: .3px; }
+  video { width: 100%; flex: 1; min-height: 40dvh; object-fit: contain; background: #000; border-radius: 14px; margin-top: 10px; }
+  video.mirror { transform: scaleX(-1); }
+  #status { margin: 12px 0 8px; padding: 10px 14px; border-radius: 10px; background: #181b21; font-weight: 600; }
+  #status.ok { background: #0f3d24; color: #7ee2a8; }
+  #status.warn { background: #3d320f; color: #f2cf6b; }
+  #status.err { background: #4a1717; color: #ff9b9b; }
+  .row { display: flex; gap: 8px; margin-bottom: 8px; }
+  button, select { flex: 1; font: inherit; font-weight: 600; padding: 14px; border-radius: 12px; border: 0;
+                   background: #2a2f37; color: #e8eaed; }
+  button.primary { background: #2f6fed; color: #fff; }
+  button.danger { background: #5a1f1f; color: #ffb4b4; }
+  button:disabled { opacity: .4; }
+  .hint { font-size: 13px; color: #9aa0a6; margin: 4px 2px 10px; }
+</style>
+</head>
+<body>
+  <header><img src="../assets/icon-256.png" alt=""><b>Camvia</b></header>
+  <video id="v" playsinline autoplay muted></video>
+  <div id="status"></div>
+  <div class="row">
+    <button id="start" class="primary"></button>
+    <button id="stop" class="danger" disabled></button>
+  </div>
+  <div class="row">
+    <button id="flip"></button>
+    <select id="res">
+      <option value="1280x720">720p</option>
+      <option value="1920x1080" selected>1080p</option>
+      <option value="3840x2160">4K</option>
+    </select>
+  </div>
+  <p class="hint" id="quality">—</p>
+  <p class="hint" id="keepOpen"></p>
+
+<script>
+{
+const RELAY = 'https://ntfy.sh';
+const I18N = {
+  en: { start: 'Start', stop: 'Stop', flip: 'Switch camera',
+        noLink: 'Open this page by scanning the QR code in the Camvia window on your PC.',
+        searching: 'Looking for Camvia on your PC…', found: 'Connected to {app} on your PC. Tap “Start”.',
+        notFound: 'Can’t find Camvia. Make sure it is open on your PC and both have internet. Still trying…',
+        connecting: 'Connecting to your PC…', live: 'Live ✓ — choose “{cam}” in your meeting app',
+        lost: 'Connection lost, retrying…', noPc: 'No answer from your PC. Is Camvia open? Retrying…',
+        noLan: 'Can’t reach your PC directly. Are the iPhone and PC on the same Wi-Fi? Retrying…',
+        denied: 'Camera access denied. Settings → Safari → Camera → Allow, then reload this page.',
+        nocam: 'No suitable camera found.', old: 'Please update iOS to use Camvia (iOS 16.4 or later).',
+        notActivated: '{app} is not activated on your PC yet. Enter your license key in the {app} window.',
+        stopped: 'Stopped.', keepOpen: 'Keep this page open and the screen on during your meeting.',
+        shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r4k: '4K (experimental)' },
+  de: { start: 'Starten', stop: 'Stopp', flip: 'Kamera wechseln',
+        noLink: 'Öffne diese Seite, indem du den QR-Code im Camvia-Fenster auf deinem PC scannst.',
+        searching: 'Suche Camvia auf deinem PC…', found: 'Mit {app} auf deinem PC verbunden. Tippe auf „Starten“.',
+        notFound: 'Camvia nicht gefunden. Ist es auf dem PC geöffnet und haben beide Internet? Neuer Versuch…',
+        connecting: 'Verbinde mit deinem PC…', live: 'Live ✓ — wähle „{cam}“ in deiner Meeting-App',
+        lost: 'Verbindung verloren, neuer Versuch…', noPc: 'Keine Antwort vom PC. Ist Camvia geöffnet? Neuer Versuch…',
+        noLan: 'PC nicht direkt erreichbar. Sind iPhone und PC im selben WLAN? Neuer Versuch…',
+        denied: 'Kamerazugriff verweigert. Einstellungen → Safari → Kamera → Erlauben, dann Seite neu laden.',
+        nocam: 'Keine passende Kamera gefunden.', old: 'Bitte aktualisiere iOS (16.4 oder neuer), um Camvia zu nutzen.',
+        notActivated: '{app} ist auf deinem PC noch nicht aktiviert. Gib im {app}-Fenster deinen Lizenzschlüssel ein.',
+        stopped: 'Gestoppt.', keepOpen: 'Lass diese Seite offen und den Bildschirm an.',
+        shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r4k: '4K (experimentell)' },
+  ar: { start: 'ابدأ', stop: 'إيقاف', flip: 'تبديل الكاميرا',
+        noLink: 'افتح هذه الصفحة بمسح رمز QR من نافذة Camvia على الكمبيوتر.',
+        searching: 'جارٍ البحث عن Camvia على الكمبيوتر…', found: 'متصل بـ {app} على الكمبيوتر. اضغط «ابدأ».',
+        notFound: 'لم أجد Camvia. تأكد أنه مفتوح على الكمبيوتر وأن الجهازين متصلان بالإنترنت. أحاول مجدداً…',
+        connecting: 'جارٍ الاتصال بالكمبيوتر…', live: 'يبث الآن ✓ — اختر «{cam}» في تطبيق الاجتماعات',
+        lost: 'انقطع الاتصال، إعادة المحاولة…', noPc: 'لا رد من الكمبيوتر. هل Camvia مفتوح؟ إعادة المحاولة…',
+        noLan: 'لا يمكن الوصول للكمبيوتر مباشرة. هل الآيفون والكمبيوتر على نفس شبكة WiFi؟ إعادة المحاولة…',
+        denied: 'تم رفض إذن الكاميرا. الإعدادات ← Safari ← الكاميرا ← سماح، ثم أعد تحميل الصفحة.',
+        nocam: 'لم أجد كاميرا مناسبة.', old: 'حدّث نظام iOS لاستخدام Camvia (16.4 أو أحدث).',
+        notActivated: '{app} غير مفعّل على الكمبيوتر بعد. أدخل مفتاح الترخيص في نافذة {app}.',
+        stopped: 'متوقف.', keepOpen: 'أبقِ هذه الصفحة مفتوحة والشاشة غير مقفلة أثناء الاجتماع.',
+        shoot: 'الكاميرا: {w}×{h} · {fps} إطار/ث', r720: '720p', r1080: '1080p — الأفضل', r4k: '4K (تجريبي)' },
+};
+const lang = (navigator.language || 'en').slice(0, 2);
+const L = I18N[lang] || I18N.en;
+if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
+let CFG = { app: 'Camvia', camera: 'Camvia Camera', licensed: true };
+const tr = (k, vars = {}) => L[k].replace(/\{(\w+)\}/g, (_, n) => ({ app: CFG.app, cam: CFG.camera, ...vars })[n] ?? '');
+const $ = id => document.getElementById(id);
+function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
+
+// ---------------------------------------------------------------- crypto (must match camvia/relay.py)
+// <crypto>
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+const through = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+async function importKey(k) { return crypto.subtle.importKey('raw', unb64u(k), 'AES-GCM', false, ['encrypt', 'decrypt']); }
+async function seal(key, obj) {
+  const packed = await through(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream('deflate-raw'));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, packed));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12);
+  return b64u(out);
+}
+async function unseal(key, text) {
+  try {
+    const blob = unb64u(text.trim());
+    const packed = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12)));
+    return JSON.parse(new TextDecoder().decode(await through(packed, new DecompressionStream('deflate-raw'))));
+  } catch (e) { return null; }
+}
+// </crypto>
+
+// ---------------------------------------------------------------- pairing through the relay
+const P = new URLSearchParams(location.hash.slice(1));
+const ROOM = P.get('r') || '', KEY_TEXT = P.get('k') || '';
+const SID = b64u(crypto.getRandomValues(new Uint8Array(9)));      // this page's private reply channel
+const PC_TOPIC = `camvia-${ROOM}`, MY_TOPIC = `camvia-${ROOM}-${SID}`;
+let KEY = null, es = null, found = false, waiters = [];
+
+function listen() {
+  if (es && es.readyState !== 2) return;
+  es = new EventSource(`${RELAY}/${MY_TOPIC}/sse`);
+  es.onopen = () => sendHello();
+  es.onmessage = async e => {
+    let ev; try { ev = JSON.parse(e.data); } catch (x) { return; }
+    if (ev.event !== 'message' || typeof ev.message !== 'string') return;
+    const msg = await unseal(KEY, ev.message);
+    if (!msg) return;
+    Object.assign(CFG, { app: msg.app || CFG.app, camera: msg.camera || CFG.camera, licensed: msg.licensed !== false });
+    if (msg.t === 'hello') {
+      found = true;
+      if (!live) setStatus(CFG.licensed ? tr('found') : tr('notActivated'), CFG.licensed ? 'ok' : 'err');
+    }
+    waiters.forEach(w => w(msg));
+  };
+}
+async function post(obj) {
+  const body = await seal(KEY, { ...obj, sid: SID });
+  if (body.length > 4000) throw new Error('message too large');
+  const r = await fetch(`${RELAY}/${PC_TOPIC}`, { method: 'POST', body });
+  if (!r.ok) throw new Error('relay ' + r.status);
+}
+function waitFor(type, ms) {
+  return new Promise((resolve, reject) => {
+    const done = msg => { if (msg.t === type || msg.t === 'error') { clear(); resolve(msg); } };
+    const timer = setTimeout(() => { clear(); reject(new Error('timeout')); }, ms);
+    const clear = () => { clearTimeout(timer); waiters = waiters.filter(w => w !== done); };
+    waiters.push(done);
+  });
+}
+let helloTimer = null, helloTries = 0;
+function sendHello() {
+  clearTimeout(helloTimer);
+  if (found) return;
+  post({ t: 'hello' }).catch(() => {});
+  helloTries++;
+  if (helloTries === 4 && !found) setStatus(tr('notFound'), 'warn');
+  helloTimer = setTimeout(sendHello, helloTries < 6 ? 2500 : 6000);
+}
+
+// ---------------------------------------------------------------- camera + WebRTC
+let pc = null, stream = null, facing = 'environment', live = false, wakeLock = null, retryTimer = null, busy = false;
+
+function constraints() {
+  const [w, h] = $('res').value.split('x').map(Number);
+  return { audio: false, video: { facingMode: { ideal: facing }, width: { ideal: w }, height: { ideal: h },
+                                  frameRate: { ideal: 30, max: 30 } } };
+}
+async function openCamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  stream = await navigator.mediaDevices.getUserMedia(constraints());
+  $('v').srcObject = stream;
+  $('v').classList.toggle('mirror', facing === 'user');
+  const track = stream.getVideoTracks()[0];
+  try { track.contentHint = 'detail'; } catch (e) {}
+  track.onended = () => { if (live) reconnectSoon(true); };
+  return track;
+}
+const cameraUsable = () => stream && stream.getVideoTracks().some(t => t.readyState === 'live');
+function waitForIce(conn) {
+  return new Promise(resolve => {
+    if (conn.iceGatheringState === 'complete') return resolve();
+    const done = () => { conn.removeEventListener('icegatheringstatechange', check); resolve(); };
+    const check = () => { if (conn.iceGatheringState === 'complete') done(); };
+    conn.addEventListener('icegatheringstatechange', check);
+    setTimeout(done, 2500);
+  });
+}
+async function setBitrate() {
+  if (!pc) return;
+  const sender = pc.getSenders().find(s => s.track && s.track.kind === 'video');
+  if (!sender) return;
+  const p = sender.getParameters();
+  if (!p.encodings || !p.encodings.length) p.encodings = [{}];
+  const h = Number($('res').value.split('x')[1]);
+  p.encodings[0].maxBitrate = h >= 2160 ? 25_000_000 : h >= 1080 ? 12_000_000 : 6_000_000;
+  p.encodings[0].maxFramerate = 30;
+  p.encodings[0].scaleResolutionDownBy = 1;
+  p.degradationPreference = 'maintain-resolution';
+  try { await sender.setParameters(p); }
+  catch (e) { delete p.degradationPreference; try { await sender.setParameters(p); } catch (e2) {} }
+}
+function preferCodecs(transceiver) {
+  // H.264 first (the iPhone's hardware encoder), VP8 as fallback; dropping the
+  // other codecs also keeps the pairing message small
+  if (!transceiver.setCodecPreferences || !window.RTCRtpSender.getCapabilities) return;
+  const codecs = RTCRtpSender.getCapabilities('video').codecs;
+  const rank = c => c.mimeType === 'video/H264' ? ((c.sdpFmtpLine || '').includes('42e0') ? 0 : 1)
+                  : c.mimeType === 'video/VP8' ? 2 : c.mimeType === 'video/rtx' ? 3 : 9;
+  const keep = codecs.filter(c => rank(c) < 9).sort((a, b) => rank(a) - rank(b));
+  try { transceiver.setCodecPreferences(keep); } catch (e) {}
+}
+let qualityTimer = null, lastBytes = null;
+function watchQuality() {
+  clearInterval(qualityTimer);
+  qualityTimer = setInterval(async () => {
+    if (!live) return;
+    const s = stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].getSettings() : {};
+    let text = tr('shoot', { w: s.width || '?', h: s.height || '?', fps: Math.round(s.frameRate || 0) });
+    if (pc) {
+      try {
+        (await pc.getStats()).forEach(r => {
+          if (r.type === 'outbound-rtp' && r.kind === 'video') {
+            if (lastBytes) text += ` | ${((r.bytesSent - lastBytes.b) * 8 / ((r.timestamp - lastBytes.t) * 1000)).toFixed(1)} Mbps`;
+            lastBytes = { b: r.bytesSent, t: r.timestamp };
+          }
+        });
+      } catch (e) {}
+    }
+    $('quality').textContent = text;
+  }, 2000);
+}
+async function connect() {
+  if (busy) return;
+  busy = true;
+  clearTimeout(retryTimer);
+  try {
+    if (pc) { pc.close(); pc = null; }
+    if (!cameraUsable()) await openCamera();
+    setStatus(tr('connecting'), 'warn');
+    listen();
+    const conn = new RTCPeerConnection({ iceServers: [] });
+    pc = conn;
+    stream.getVideoTracks().forEach(t => preferCodecs(conn.addTransceiver(t, { direction: 'sendonly', streams: [stream] })));
+    conn.onconnectionstatechange = () => {
+      if (pc !== conn) return;
+      const s = conn.connectionState;
+      if (s === 'connected') { setStatus(tr('live'), 'ok'); setBitrate(); }
+      else if (s === 'failed') reconnectSoon(false, tr('noLan'));
+      else if (s === 'disconnected') reconnectSoon(false);
+    };
+    await conn.setLocalDescription(await conn.createOffer());
+    await waitForIce(conn);
+    const answering = waitFor('answer', 15000);
+    await post({ t: 'offer', sdp: conn.localDescription.sdp });
+    const msg = await answering;
+    if (msg.t === 'error') {
+      live = false; updateButtons(); setStatus(tr('notActivated'), 'err');
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      return;
+    }
+    if (pc === conn) await conn.setRemoteDescription({ type: 'answer', sdp: msg.sdp });
+  } catch (e) {
+    handleError(e);
+  } finally {
+    busy = false;
+  }
+}
+function handleError(e) {
+  console.error(e);
+  if (e && e.name === 'NotAllowedError') { live = false; updateButtons(); setStatus(tr('denied'), 'err'); }
+  else if (e && (e.name === 'NotFoundError' || e.name === 'OverconstrainedError')) { live = false; updateButtons(); setStatus(tr('nocam'), 'err'); }
+  else reconnectSoon(false, tr('noPc'));
+}
+function reconnectSoon(reopenCamera, msg) {
+  if (!live) return;
+  setStatus(msg || tr('lost'), 'warn');
+  if (reopenCamera && stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(() => { if (live && document.visibilityState === 'visible') connect(); }, 2500);
+}
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wakeLock = await navigator.wakeLock.request('screen'); }
+  catch (e) {}
+}
+function updateButtons() { $('start').disabled = live || !KEY; $('stop').disabled = !live; }
+async function restartCamera() {
+  if (!stream && !live) return;
+  try {
+    const track = await openCamera();
+    const sender = pc && pc.getSenders().find(s => s.track && s.track.kind === 'video');
+    if (sender && pc.connectionState === 'connected') { await sender.replaceTrack(track); setBitrate(); }
+    else if (live) connect();
+  } catch (e) { handleError(e); }
+}
+
+// ---------------------------------------------------------------- UI
+function applyTexts() {
+  $('start').textContent = tr('start'); $('stop').textContent = tr('stop'); $('flip').textContent = tr('flip');
+  $('keepOpen').textContent = tr('keepOpen');
+  const o = $('res').options; o[0].textContent = tr('r720'); o[1].textContent = tr('r1080'); o[2].textContent = tr('r4k');
+}
+$('start').onclick = async () => {
+  if (!navigator.mediaDevices) { setStatus(tr('old'), 'err'); return; }
+  live = true; updateButtons(); keepAwake(); watchQuality();
+  await connect();
+};
+$('stop').onclick = () => {
+  live = false; updateButtons();
+  clearTimeout(retryTimer); clearInterval(qualityTimer); $('quality').textContent = '—';
+  if (pc) { pc.close(); pc = null; }
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+  $('v').srcObject = null;
+  if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
+  setStatus(tr('stopped'));
+};
+$('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; restartCamera(); };
+$('res').onchange = () => restartCamera();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !KEY) return;
+  listen();
+  if (!live) return;
+  keepAwake();
+  if (!cameraUsable() || !pc || pc.connectionState !== 'connected') {
+    if (stream && !cameraUsable()) stream = null;
+    connect();
+  }
+});
+
+applyTexts();
+updateButtons();
+(async () => {
+  if (!ROOM || !KEY_TEXT) { setStatus(tr('noLink'), 'err'); return; }
+  if (!window.CompressionStream || !crypto.subtle) { setStatus(tr('old'), 'err'); return; }
+  try { KEY = await importKey(KEY_TEXT); } catch (e) { setStatus(tr('noLink'), 'err'); return; }
+  history.replaceState(null, '', location.pathname + location.hash);
+  updateButtons();
+  setStatus(tr('searching'), 'warn');
+  listen();
+})();
+}
+</script>
+</body>
+</html>
