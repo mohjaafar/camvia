@@ -50,6 +50,7 @@
     </select>
   </div>
   <p class="hint" id="quality">—</p>
+  <p class="hint" id="orient" style="color:#f2cf6b"></p>
   <p class="hint" id="keepOpen"></p>
 
 <script>
@@ -67,7 +68,7 @@ const I18N = {
         nocam: 'No suitable camera found.', old: 'Please update iOS to use Camvia (iOS 16.4 or later).',
         notActivated: '{app} is not activated on your PC yet. Enter your license key in the {app} window.',
         stopped: 'Stopped.', keepOpen: 'Keep this page open and the screen on during your meeting.',
-        shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r4k: '4K (experimental)' },
+        shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r4k: '4K (experimental)', sideways: '↻ Tip: turn your iPhone sideways for a full landscape picture.', upright: '↻ Tip: hold your iPhone upright — your PC is set to portrait.', },
   de: { start: 'Starten', stop: 'Stopp', flip: 'Kamera wechseln',
         noLink: 'Öffne diese Seite, indem du den QR-Code im Camvia-Fenster auf deinem PC scannst.',
         searching: 'Suche Camvia auf deinem PC…', found: 'Mit {app} auf deinem PC verbunden. Tippe auf „Starten“.',
@@ -79,7 +80,7 @@ const I18N = {
         nocam: 'Keine passende Kamera gefunden.', old: 'Bitte aktualisiere iOS (16.4 oder neuer), um Camvia zu nutzen.',
         notActivated: '{app} ist auf deinem PC noch nicht aktiviert. Gib im {app}-Fenster deinen Lizenzschlüssel ein.',
         stopped: 'Gestoppt.', keepOpen: 'Lass diese Seite offen und den Bildschirm an.',
-        shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r4k: '4K (experimentell)' },
+        shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r4k: '4K (experimentell)', sideways: '↻ Tipp: iPhone quer halten für ein volles Querformat-Bild.', upright: '↻ Tipp: iPhone hochkant halten – dein PC ist auf Hochformat eingestellt.', },
   ar: { start: 'ابدأ', stop: 'إيقاف', flip: 'تبديل الكاميرا',
         noLink: 'افتح هذه الصفحة بمسح رمز QR من نافذة Camvia على الكمبيوتر.',
         searching: 'جارٍ البحث عن Camvia على الكمبيوتر…', found: 'متصل بـ {app} على الكمبيوتر. اضغط «ابدأ».',
@@ -91,12 +92,12 @@ const I18N = {
         nocam: 'لم أجد كاميرا مناسبة.', old: 'حدّث نظام iOS لاستخدام Camvia (16.4 أو أحدث).',
         notActivated: '{app} غير مفعّل على الكمبيوتر بعد. أدخل مفتاح الترخيص في نافذة {app}.',
         stopped: 'متوقف.', keepOpen: 'أبقِ هذه الصفحة مفتوحة والشاشة غير مقفلة أثناء الاجتماع.',
-        shoot: 'الكاميرا: {w}×{h} · {fps} إطار/ث', r720: '720p', r1080: '1080p — الأفضل', r4k: '4K (تجريبي)' },
+        shoot: 'الكاميرا: {w}×{h} · {fps} إطار/ث', r720: '720p', r1080: '1080p — الأفضل', r4k: '4K (تجريبي)', sideways: '↻ نصيحة: أمسك الآيفون بالعرض لتحصل على صورة أفقية كاملة.', upright: '↻ نصيحة: أمسك الآيفون بالطول، فالكمبيوتر مضبوط على الوضع العمودي.', },
 };
 const lang = (navigator.language || 'en').slice(0, 2);
 const L = I18N[lang] || I18N.en;
 if (lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; }
-let CFG = { app: 'Camvia', camera: 'Camvia Camera', licensed: true };
+let CFG = { app: 'Camvia', camera: 'Camvia Camera', licensed: true, portrait: false };
 const tr = (k, vars = {}) => L[k].replace(/\{(\w+)\}/g, (_, n) => ({ app: CFG.app, cam: CFG.camera, ...vars })[n] ?? '');
 const $ = id => document.getElementById(id);
 function setStatus(text, cls = '') { $('status').textContent = text; $('status').className = cls; }
@@ -139,7 +140,7 @@ function listen() {
     if (ev.event !== 'message' || typeof ev.message !== 'string') return;
     const msg = await unseal(KEY, ev.message);
     if (!msg) return;
-    Object.assign(CFG, { app: msg.app || CFG.app, camera: msg.camera || CFG.camera, licensed: msg.licensed !== false });
+    Object.assign(CFG, { app: msg.app || CFG.app, camera: msg.camera || CFG.camera, licensed: msg.licensed !== false, portrait: !!msg.portrait });
     if (msg.t === 'hello') {
       found = true;
       if (!live) setStatus(CFG.licensed ? tr('found') : tr('notActivated'), CFG.licensed ? 'ok' : 'err');
@@ -230,6 +231,8 @@ function watchQuality() {
     if (!live) return;
     const s = stream && stream.getVideoTracks()[0] ? stream.getVideoTracks()[0].getSettings() : {};
     let text = tr('shoot', { w: s.width || '?', h: s.height || '?', fps: Math.round(s.frameRate || 0) });
+    const vw = $('v').videoWidth, vh = $('v').videoHeight;  // what is actually being sent, after iOS rotation
+    $('orient').textContent = vw && vh && (vh > vw) !== CFG.portrait ? tr(CFG.portrait ? 'upright' : 'sideways') : '';
     if (pc) {
       try {
         (await pc.getStats()).forEach(r => {
@@ -320,7 +323,7 @@ $('start').onclick = async () => {
 };
 $('stop').onclick = () => {
   live = false; updateButtons();
-  clearTimeout(retryTimer); clearInterval(qualityTimer); $('quality').textContent = '—';
+  clearTimeout(retryTimer); clearInterval(qualityTimer); $('quality').textContent = '—'; $('orient').textContent = '';
   if (pc) { pc.close(); pc = null; }
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   $('v').srcObject = null;
