@@ -1,12 +1,12 @@
 {
-  "version": "1.0.4",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.4/Camvia-Setup-1.0.4.exe",
-  "sha256": "e0a27b39887aaabdf12f46b6137a343d467943dc52c095376c18b60041f416ba",
-  "size": 163099362,
+  "version": "1.0.5",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.5/Camvia-Setup-1.0.5.exe",
+  "sha256": "cb7b18539672ff42a9890e93c729ea85d7658754b74e48cd7712c6651e254fa8",
+  "size": 163072294,
   "date": "2026-12-07",
   "notes": {
-    "en": "Check for updates and one-click update.",
-    "de": "Update-Suche und Aktualisierung mit einem Klick.",
-    "ar": "البحث عن تحديثات والتحديث بنقرة واحدة."
+    "en": "The picture turns with the iPhone.",
+    "de": "Das Bild dreht sich mit dem iPhone.",
+    "ar": "الصورة تدور مع الآيفون."
   }
 }
