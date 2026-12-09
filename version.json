@@ -1,12 +1,12 @@
 {
-  "version": "1.0.5",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.5/Camvia-Setup-1.0.5.exe",
-  "sha256": "cb7b18539672ff42a9890e93c729ea85d7658754b74e48cd7712c6651e254fa8",
-  "size": 163072294,
-  "date": "2026-12-07",
+  "version": "1.0.6",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.6/Camvia-Setup-1.0.6.exe",
+  "sha256": "2e43b17351975f04310f0bc4f187fb367f53c34023c61f603e6ca1434892b14e",
+  "size": 163125585,
+  "date": "2026-12-09",
   "notes": {
-    "en": "The picture turns with the iPhone.",
-    "de": "Das Bild dreht sich mit dem iPhone.",
-    "ar": "الصورة تدور مع الآيفون."
+    "en": "Works with any phone: iPhone and Android.",
+    "de": "Funktioniert mit jedem Handy: iPhone und Android.",
+    "ar": "يعمل مع كل الجوالات: آيفون وأندرويد."
   }
 }
