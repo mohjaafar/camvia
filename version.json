@@ -1,12 +1,12 @@
 {
-  "version": "1.0.6",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.6/Camvia-Setup-1.0.6.exe",
-  "sha256": "2e43b17351975f04310f0bc4f187fb367f53c34023c61f603e6ca1434892b14e",
-  "size": 163125585,
+  "version": "1.0.7",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.7/Camvia-Setup-1.0.7.exe",
+  "sha256": "7ae030c65006786b33d5bbf70653f13d52ac53ea166b7bbc75e357880893bec1",
+  "size": 163124181,
   "date": "2026-12-09",
   "notes": {
-    "en": "Works with any phone: iPhone and Android.",
-    "de": "Funktioniert mit jedem Handy: iPhone und Android.",
-    "ar": "يعمل مع كل الجوالات: آيفون وأندرويد."
+    "en": "1440p (2K) and 4K.",
+    "de": "1440p (2K) und 4K.",
+    "ar": "دقة 1440p و4K."
   }
 }
