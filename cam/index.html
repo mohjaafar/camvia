@@ -46,6 +46,7 @@
     <select id="res">
       <option value="1280x720">720p</option>
       <option value="1920x1080" selected>1080p</option>
+      <option value="2560x1440">1440p</option>
       <option value="3840x2160">4K</option>
     </select>
   </div>
@@ -68,7 +69,7 @@ const I18N = {
         nocam: 'No suitable camera found.', old: 'Please update iOS to use Camvia (iOS 16.4 or later).', oldA: 'Please update your browser (Chrome, Samsung Internet or Firefox) to use Camvia.', deniedA: 'Camera access denied. Tap the icon left of the address bar → Permissions → Camera → Allow, then reload this page.',
         notActivated: '{app} is not activated on your PC yet. Enter your license key in the {app} window.',
         stopped: 'Stopped.', keepOpen: 'Keep this page open and the screen on during your meeting.',
-        shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r4k: '4K (experimental)', sideways: '↻ Tip: turn your phone sideways for a full landscape picture.', upright: '↻ Tip: hold your phone upright — your PC is set to portrait.', },
+        shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r1440: '1440p (2K)', r4k: '4K', sideways: '↻ Tip: turn your phone sideways for a full landscape picture.', upright: '↻ Tip: hold your phone upright — your PC is set to portrait.', },
   de: { start: 'Starten', stop: 'Stopp', flip: 'Kamera wechseln',
         noLink: 'Öffne diese Seite, indem du den QR-Code im Camvia-Fenster auf deinem PC scannst.',
         searching: 'Suche Camvia auf deinem PC…', found: 'Mit {app} auf deinem PC verbunden. Tippe auf „Starten“.',
@@ -80,7 +81,7 @@ const I18N = {
         nocam: 'Keine passende Kamera gefunden.', old: 'Bitte aktualisiere iOS (16.4 oder neuer), um Camvia zu nutzen.', oldA: 'Bitte aktualisiere deinen Browser (Chrome, Samsung Internet oder Firefox), um Camvia zu nutzen.', deniedA: 'Kamerazugriff verweigert. Tippe auf das Symbol links neben der Adresse → Berechtigungen → Kamera → Zulassen, dann Seite neu laden.',
         notActivated: '{app} ist auf deinem PC noch nicht aktiviert. Gib im {app}-Fenster deinen Lizenzschlüssel ein.',
         stopped: 'Gestoppt.', keepOpen: 'Lass diese Seite offen und den Bildschirm an.',
-        shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r4k: '4K (experimentell)', sideways: '↻ Tipp: Handy quer halten für ein volles Querformat-Bild.', upright: '↻ Tipp: Handy hochkant halten – dein PC ist auf Hochformat eingestellt.', },
+        shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r1440: '1440p (2K)', r4k: '4K', sideways: '↻ Tipp: Handy quer halten für ein volles Querformat-Bild.', upright: '↻ Tipp: Handy hochkant halten – dein PC ist auf Hochformat eingestellt.', },
   ar: { start: 'ابدأ', stop: 'إيقاف', flip: 'تبديل الكاميرا',
         noLink: 'افتح هذه الصفحة بمسح رمز QR من نافذة Camvia على الكمبيوتر.',
         searching: 'جارٍ البحث عن Camvia على الكمبيوتر…', found: 'متصل بـ {app} على الكمبيوتر. اضغط «ابدأ».',
@@ -92,7 +93,7 @@ const I18N = {
         nocam: 'لم أجد كاميرا مناسبة.', old: 'حدّث نظام iOS لاستخدام Camvia (16.4 أو أحدث).', oldA: 'حدّث المتصفح (Chrome أو Samsung Internet أو Firefox) لاستخدام Camvia.', deniedA: 'تم رفض إذن الكاميرا. اضغط الرمز بجانب شريط العنوان ← الأذونات ← الكاميرا ← سماح، ثم أعد تحميل الصفحة.',
         notActivated: '{app} غير مفعّل على الكمبيوتر بعد. أدخل مفتاح الترخيص في نافذة {app}.',
         stopped: 'متوقف.', keepOpen: 'أبقِ هذه الصفحة مفتوحة والشاشة غير مقفلة أثناء الاجتماع.',
-        shoot: 'الكاميرا: {w}×{h} · {fps} إطار/ث', r720: '720p', r1080: '1080p — الأفضل', r4k: '4K (تجريبي)', sideways: '↻ نصيحة: أمسك الجوال بالعرض لتحصل على صورة أفقية كاملة.', upright: '↻ نصيحة: أمسك الجوال بالطول، فالكمبيوتر مضبوط على الوضع العمودي.', },
+        shoot: 'الكاميرا: {w}×{h} · {fps} إطار/ث', r720: '720p', r1080: '1080p — الأفضل', r1440: '1440p (2K)', r4k: '4K', sideways: '↻ نصيحة: أمسك الجوال بالعرض لتحصل على صورة أفقية كاملة.', upright: '↻ نصيحة: أمسك الجوال بالطول، فالكمبيوتر مضبوط على الوضع العمودي.', },
 };
 const lang = (navigator.language || 'en').slice(0, 2);
 const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -130,7 +131,7 @@ const P = new URLSearchParams(location.hash.slice(1));
 const ROOM = P.get('r') || '', KEY_TEXT = P.get('k') || '';
 const SID = b64u(crypto.getRandomValues(new Uint8Array(9)));      // this page's private reply channel
 const PC_TOPIC = `camvia-${ROOM}`, MY_TOPIC = `camvia-${ROOM}-${SID}`;
-let KEY = null, es = null, found = false, waiters = [];
+let KEY = null, es = null, found = false, waiters = [], userPickedRes = false;
 
 function listen() {
   if (es && es.readyState !== 2) return;
@@ -144,6 +145,11 @@ function listen() {
     Object.assign(CFG, { app: msg.app || CFG.app, camera: msg.camera || CFG.camera, licensed: msg.licensed !== false, portrait: !!msg.portrait });
     if (msg.t === 'hello') {
       found = true;
+      if (Array.isArray(msg.size) && !userPickedRes) {   // capture at the PC's resolution
+        const q = Math.min(msg.size[0], msg.size[1]);
+        const want = q >= 2160 ? '3840x2160' : q >= 1440 ? '2560x1440' : q >= 1080 ? '1920x1080' : '1280x720';
+        if ($('res').value !== want) { $('res').value = want; if (stream) restartCamera(); }
+      }
       if (!live) setStatus(CFG.licensed ? tr('found') : tr('notActivated'), CFG.licensed ? 'ok' : 'err');
     }
     waiters.forEach(w => w(msg));
@@ -208,7 +214,7 @@ async function setBitrate() {
   const p = sender.getParameters();
   if (!p.encodings || !p.encodings.length) p.encodings = [{}];
   const h = Number($('res').value.split('x')[1]);
-  p.encodings[0].maxBitrate = h >= 2160 ? 25_000_000 : h >= 1080 ? 12_000_000 : 6_000_000;
+  p.encodings[0].maxBitrate = h >= 2160 ? 40_000_000 : h >= 1440 ? 20_000_000 : h >= 1080 ? 12_000_000 : 6_000_000;
   p.encodings[0].maxFramerate = 30;
   p.encodings[0].scaleResolutionDownBy = 1;
   p.degradationPreference = 'maintain-resolution';
@@ -315,7 +321,7 @@ async function restartCamera() {
 function applyTexts() {
   $('start').textContent = tr('start'); $('stop').textContent = tr('stop'); $('flip').textContent = tr('flip');
   $('keepOpen').textContent = tr('keepOpen');
-  const o = $('res').options; o[0].textContent = tr('r720'); o[1].textContent = tr('r1080'); o[2].textContent = tr('r4k');
+  const o = $('res').options; o[0].textContent = tr('r720'); o[1].textContent = tr('r1080'); o[2].textContent = tr('r1440'); o[3].textContent = tr('r4k');
 }
 $('start').onclick = async () => {
   if (!navigator.mediaDevices) { setStatus(tr(IOS ? 'old' : 'oldA'), 'err'); return; }
@@ -332,7 +338,7 @@ $('stop').onclick = () => {
   setStatus(tr('stopped'));
 };
 $('flip').onclick = () => { facing = facing === 'user' ? 'environment' : 'user'; restartCamera(); };
-$('res').onchange = () => restartCamera();
+$('res').onchange = () => { userPickedRes = true; restartCamera(); };
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible' || !KEY) return;
   listen();
