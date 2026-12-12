@@ -1,12 +1,12 @@
 {
-  "version": "1.0.7",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.7/Camvia-Setup-1.0.7.exe",
-  "sha256": "7ae030c65006786b33d5bbf70653f13d52ac53ea166b7bbc75e357880893bec1",
-  "size": 163124181,
-  "date": "2026-12-09",
+  "version": "1.0.8",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.8/Camvia-Setup-1.0.8.exe",
+  "sha256": "872482b6f50e93cfcefdd3008054cb1e0dae43a3df21aefca09cafb1f16cbbf6",
+  "size": 163106119,
+  "date": "2026-12-12",
   "notes": {
-    "en": "1440p (2K) and 4K.",
-    "de": "1440p (2K) und 4K.",
-    "ar": "دقة 1440p و4K."
+    "en": "Keeps license activation working after Polar's January API change.",
+    "de": "Lizenzaktivierung bleibt nach Polars API-Änderung im Januar funktionsfähig.",
+    "ar": "يضمن استمرار تفعيل الترخيص بعد تغيير Polar في يناير."
   }
 }
