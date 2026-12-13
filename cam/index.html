@@ -19,6 +19,7 @@
   header img { width: 28px; height: 28px; border-radius: 7px; }
   header b { font-size: 20px; letter-spacing: .3px; }
   video { width: 100%; flex: 1; min-height: 40dvh; object-fit: contain; background: #000; border-radius: 14px; margin-top: 10px; }
+  video { touch-action: none; }
   video.mirror { transform: scaleX(-1); }
   #status { margin: 12px 0 8px; padding: 10px 14px; border-radius: 10px; background: #181b21; font-weight: 600; }
   #status.ok { background: #0f3d24; color: #7ee2a8; }
@@ -30,6 +31,9 @@
   button.primary { background: #2f6fed; color: #fff; }
   button.danger { background: #5a1f1f; color: #ffb4b4; }
   button:disabled { opacity: .4; }
+  #zoomRow { display: none; align-items: center; gap: 10px; margin: 0 2px 8px; font-size: 14px; color: #c9ced6; }
+  #zoomRow input { flex: 1; accent-color: #2f6fed; }
+  #zoomVal { min-width: 3.2em; text-align: end; font-variant-numeric: tabular-nums; }
   .hint { font-size: 13px; color: #9aa0a6; margin: 4px 2px 10px; }
 </style>
 </head>
@@ -50,6 +54,7 @@
       <option value="3840x2160">4K</option>
     </select>
   </div>
+  <div id="zoomRow"><span id="zoomLbl"></span><input id="zoom" type="range" min="1" max="1" step="0.1" value="1"><span id="zoomVal">1×</span></div>
   <p class="hint" id="quality">—</p>
   <p class="hint" id="orient" style="color:#f2cf6b"></p>
   <p class="hint" id="keepOpen"></p>
@@ -58,7 +63,7 @@
 {
 const RELAY = 'https://ntfy.sh';
 const I18N = {
-  en: { start: 'Start', stop: 'Stop', flip: 'Switch camera',
+  en: { start: 'Start', stop: 'Stop', flip: 'Switch camera', zoom: 'Zoom',
         noLink: 'Open this page by scanning the QR code in the Camvia window on your PC.',
         searching: 'Looking for Camvia on your PC…', found: 'Connected to {app} on your PC. Tap “Start”.',
         notFound: 'Can’t find Camvia. Make sure it is open on your PC and both have internet. Still trying…',
@@ -70,7 +75,7 @@ const I18N = {
         notActivated: '{app} is not activated on your PC yet. Enter your license key in the {app} window.',
         stopped: 'Stopped.', keepOpen: 'Keep this page open and the screen on during your meeting.',
         shoot: 'Camera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — best', r1440: '1440p (2K)', r4k: '4K', sideways: '↻ Tip: turn your phone sideways for a full landscape picture.', upright: '↻ Tip: hold your phone upright — your PC is set to portrait.', },
-  de: { start: 'Starten', stop: 'Stopp', flip: 'Kamera wechseln',
+  de: { start: 'Starten', stop: 'Stopp', flip: 'Kamera wechseln', zoom: 'Zoom',
         noLink: 'Öffne diese Seite, indem du den QR-Code im Camvia-Fenster auf deinem PC scannst.',
         searching: 'Suche Camvia auf deinem PC…', found: 'Mit {app} auf deinem PC verbunden. Tippe auf „Starten“.',
         notFound: 'Camvia nicht gefunden. Ist es auf dem PC geöffnet und haben beide Internet? Neuer Versuch…',
@@ -82,7 +87,7 @@ const I18N = {
         notActivated: '{app} ist auf deinem PC noch nicht aktiviert. Gib im {app}-Fenster deinen Lizenzschlüssel ein.',
         stopped: 'Gestoppt.', keepOpen: 'Lass diese Seite offen und den Bildschirm an.',
         shoot: 'Kamera: {w}×{h} · {fps} fps', r720: '720p', r1080: '1080p — beste', r1440: '1440p (2K)', r4k: '4K', sideways: '↻ Tipp: Handy quer halten für ein volles Querformat-Bild.', upright: '↻ Tipp: Handy hochkant halten – dein PC ist auf Hochformat eingestellt.', },
-  ar: { start: 'ابدأ', stop: 'إيقاف', flip: 'تبديل الكاميرا',
+  ar: { start: 'ابدأ', stop: 'إيقاف', flip: 'تبديل الكاميرا', zoom: 'تكبير',
         noLink: 'افتح هذه الصفحة بمسح رمز QR من نافذة Camvia على الكمبيوتر.',
         searching: 'جارٍ البحث عن Camvia على الكمبيوتر…', found: 'متصل بـ {app} على الكمبيوتر. اضغط «ابدأ».',
         notFound: 'لم أجد Camvia. تأكد أنه مفتوح على الكمبيوتر وأن الجهازين متصلان بالإنترنت. أحاول مجدداً…',
@@ -195,7 +200,45 @@ async function openCamera() {
   const track = stream.getVideoTracks()[0];
   try { track.contentHint = 'detail'; } catch (e) {}
   track.onended = () => { if (live) reconnectSoon(true); };
+  setupZoom(track);
   return track;
+}
+// Phone camera zoom (optical/sensor zoom, sharper than zooming on the PC) where the browser allows it.
+let zoomWanted = 1, zoomTimer = null;
+function setupZoom(track) {
+  const caps = track.getCapabilities ? track.getCapabilities() : {};
+  const z = caps && caps.zoom;
+  const row = $('zoomRow'), el = $('zoom');
+  if (!z || !(z.max > z.min)) { row.style.display = 'none'; return; }
+  el.min = z.min; el.max = Math.min(z.max, 10); el.step = z.step > 0 ? Math.max(z.step, 0.05) : 0.1;
+  el.value = Math.min(el.max, Math.max(z.min, zoomWanted));
+  row.style.display = 'flex';
+  showZoom();
+  if (+el.value !== (track.getSettings().zoom || 1)) applyZoom();
+}
+function showZoom() { $('zoomVal').textContent = (+$('zoom').value).toFixed(1).replace(/\.0$/, '') + '×'; }
+function applyZoom() {
+  const track = stream && stream.getVideoTracks()[0];
+  if (!track) return;
+  zoomWanted = +$('zoom').value;
+  track.applyConstraints({ advanced: [{ zoom: zoomWanted }] }).catch(() => {});
+}
+function setZoom(v) {
+  const el = $('zoom');
+  el.value = Math.min(+el.max, Math.max(+el.min, v));
+  showZoom();
+  clearTimeout(zoomTimer); zoomTimer = setTimeout(applyZoom, 40);
+}
+$('zoom').oninput = () => setZoom(+$('zoom').value);
+{ // pinch on the preview to zoom
+  let d0 = 0, z0 = 1;
+  const dist = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  $('v').addEventListener('touchstart', e => { if (e.touches.length === 2) { d0 = dist(e.touches); z0 = +$('zoom').value; } }, { passive: true });
+  $('v').addEventListener('touchmove', e => {
+    if (e.touches.length !== 2 || !d0 || $('zoomRow').style.display !== 'flex') return;
+    e.preventDefault(); setZoom(z0 * dist(e.touches) / d0);
+  }, { passive: false });
+  $('v').addEventListener('touchend', () => { d0 = 0; }, { passive: true });
 }
 const cameraUsable = () => stream && stream.getVideoTracks().some(t => t.readyState === 'live');
 function waitForIce(conn) {
@@ -319,7 +362,7 @@ async function restartCamera() {
 
 // ---------------------------------------------------------------- UI
 function applyTexts() {
-  $('start').textContent = tr('start'); $('stop').textContent = tr('stop'); $('flip').textContent = tr('flip');
+  $('start').textContent = tr('start'); $('stop').textContent = tr('stop'); $('flip').textContent = tr('flip'); $('zoomLbl').textContent = tr('zoom');
   $('keepOpen').textContent = tr('keepOpen');
   const o = $('res').options; o[0].textContent = tr('r720'); o[1].textContent = tr('r1080'); o[2].textContent = tr('r1440'); o[3].textContent = tr('r4k');
 }
@@ -333,7 +376,7 @@ $('stop').onclick = () => {
   clearTimeout(retryTimer); clearInterval(qualityTimer); $('quality').textContent = '—'; $('orient').textContent = '';
   if (pc) { pc.close(); pc = null; }
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-  $('v').srcObject = null;
+  $('v').srcObject = null; $('zoomRow').style.display = 'none';
   if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
   setStatus(tr('stopped'));
 };
