@@ -1,12 +1,12 @@
 {
-  "version": "1.0.8",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.8/Camvia-Setup-1.0.8.exe",
-  "sha256": "872482b6f50e93cfcefdd3008054cb1e0dae43a3df21aefca09cafb1f16cbbf6",
-  "size": 163106119,
-  "date": "2026-12-12",
+  "version": "1.0.9",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.9/Camvia-Setup-1.0.9.exe",
+  "sha256": "3ceaf289e3d1e842f04865196488c878ecb115690059438687412b1109f3a61f",
+  "size": 163126983,
+  "date": "2026-12-13",
   "notes": {
-    "en": "Keeps license activation working after Polar's January API change.",
-    "de": "Lizenzaktivierung bleibt nach Polars API-Änderung im Januar funktionsfähig.",
-    "ar": "يضمن استمرار تفعيل الترخيص بعد تغيير Polar في يناير."
+    "en": "New: zoom in / zoom out (Ctrl + / Ctrl − / Ctrl 0). Phones that support it can also zoom with the camera itself — pinch the preview on the phone.",
+    "de": "Neu: Zoom rein / raus (Strg + / Strg − / Strg 0). Handys, die es unterstützen, zoomen auch mit der Kamera selbst — einfach im Vorschaubild auf dem Handy mit zwei Fingern zoomen.",
+    "ar": "جديد: تكبير وتصغير الصورة (Ctrl + / Ctrl − / Ctrl 0). والجوالات التي تدعم ذلك يمكنها التكبير بالكاميرا نفسها — بإصبعين على الصورة في الجوال."
   }
 }
