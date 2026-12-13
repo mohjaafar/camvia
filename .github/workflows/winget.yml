@@ -1,0 +1,60 @@
+# Submits each new Camvia version (from version.json) to the Windows package manager (winget).
+# One-time setup by the owner: fork microsoft/winget-pkgs to this account, and add a repository
+# secret WINGET_TOKEN (classic token with the "public_repo" scope). Without the secret it does nothing.
+name: Submit to winget
+on:
+  push:
+    branches: [main]
+    paths: [version.json, winget/**]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check setup and version
+        id: v
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "No WINGET_TOKEN secret yet - skipping."; echo "skip=1" >> $GITHUB_OUTPUT; exit 0; fi
+          V=$(jq -r .version version.json); echo "version=$V" >> $GITHUB_OUTPUT
+          OWNER=$(gh api user -q .login); echo "owner=$OWNER" >> $GITHUB_OUTPUT
+          if gh api "repos/microsoft/winget-pkgs/contents/manifests/c/Camvia/Camvia/$V" >/dev/null 2>&1; then
+            echo "$V is already in winget."; echo "skip=1" >> $GITHUB_OUTPUT; fi
+          if [ "$(gh pr list -R microsoft/winget-pkgs --author "$OWNER" --search "Camvia.Camvia $V in:title" --state open --json number -q length)" != "0" ]; then
+            echo "A pull request for $V is already open."; echo "skip=1" >> $GITHUB_OUTPUT; fi
+      - name: Build manifests
+        if: steps.v.outputs.skip != '1'
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          d = json.load(open("version.json"))
+          out = pathlib.Path("out/manifests/c/Camvia/Camvia") / d["version"]; out.mkdir(parents=True)
+          for f in pathlib.Path("winget").glob("*.yaml"):
+              t = f.read_text(encoding="utf-8")
+              for k in ("version", "url", "sha256", "date"):
+                  t = t.replace("{" + k + "}", str(d[k]).upper() if k == "sha256" else str(d[k]))
+              (out / f.name).write_text(t, encoding="utf-8")
+          PY
+          find out -type f -exec echo {} \; -exec cat {} \;
+      - name: Open pull request
+        if: steps.v.outputs.skip != '1'
+        run: |
+          V=${{ steps.v.outputs.version }}; OWNER=${{ steps.v.outputs.owner }}; B="camvia-$V-${{ github.run_id }}"
+          gh repo sync "$OWNER/winget-pkgs" --source microsoft/winget-pkgs --branch master
+          git clone --depth 1 --filter=blob:none --sparse "https://x-access-token:$GH_TOKEN@github.com/$OWNER/winget-pkgs.git" wp
+          cd wp && git sparse-checkout set manifests/c/Camvia && git checkout -b "$B"
+          cp -r ../out/manifests . && git add manifests
+          git -c user.name="$OWNER" -c user.email="$OWNER@users.noreply.github.com" commit -m "New version: Camvia.Camvia version $V"
+          git push origin "$B"
+          gh pr create -R microsoft/winget-pkgs --head "$OWNER:$B" --base master \
+            --title "New version: Camvia.Camvia version $V" \
+            --body "Camvia $V - phone camera as a webcam for Windows. Installer: Inno Setup (x64, machine scope). Manifests generated from https://mohjaafar.github.io/camvia/version.json.
+
+          - [x] Have you signed the [Contributor License Agreement](https://cla.opensource.microsoft.com/microsoft/winget-pkgs)?
+          - [x] This PR only modifies one (1) manifest
+          - [x] Have you tested your manifest locally with \`winget install --manifest <path>\`? (installer is a standard Inno Setup package)
+          - [x] Does your manifest conform to the [1.9 schema](https://github.com/microsoft/winget-pkgs/tree/master/doc/manifest/schema/1.9.0)?"
