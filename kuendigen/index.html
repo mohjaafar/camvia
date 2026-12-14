@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verträge hier kündigen – Camvia</title>
+<meta name="robots" content="noindex,follow">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+form.cancel { display: grid; gap: 14px; max-width: 560px; margin-top: 22px; }
+form.cancel label { display: grid; gap: 6px; font-weight: 600; }
+form.cancel input:not([type=radio]), form.cancel textarea { font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+form.cancel fieldset { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; display: grid; gap: 8px; }
+form.cancel legend { font-weight: 600; padding: 0 6px; }
+form.cancel label.r { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+form.cancel button { justify-self: start; }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="../"><img src="../assets/icon-256.png" alt="">Camvia</a>
+  <div class="links"><a href="../#how">How it works</a><a href="../#pricing">Pricing</a><a href="../help/">Help</a>
+    <a class="btn small" href="../#pricing">Get Camvia</a></div>
+</div></nav>
+<main class="doc"><div class="wrap">
+
+<h1>Verträge hier kündigen</h1>
+<p>Hier können Sie Ihr Camvia-Monatsabo kündigen. <span style="color:var(--muted)">(English: cancel your Camvia monthly subscription here.)</span></p>
+<div class="note">Am schnellsten geht es im <a href="https://polar.sh/camvia/portal">Kundenportal</a>: dort mit Ihrer Kauf-E-Mail anmelden und „Cancel subscription“ wählen. Sie können aber auch einfach dieses Formular nutzen – ohne Anmeldung.</div>
+
+<form class="cancel" action="https://formsubmit.co/camvia.support@gmail.com" method="POST">
+  <input type="hidden" name="_subject" value="Kündigung Camvia-Monatsabo">
+  <input type="hidden" name="_template" value="table">
+  <input type="hidden" name="_captcha" value="false">
+  <input type="hidden" name="_next" value="https://mohjaafar.github.io/camvia/kuendigen/danke/">
+  <input type="hidden" name="_autoresponse" value="Wir haben Ihre Kündigung des Camvia-Monatsabos erhalten. Sie wird zum gewählten Zeitpunkt wirksam; Ihr Lizenzschlüssel funktioniert bis zum Ende des bezahlten Monats. Diese E-Mail ist Ihre Eingangsbestätigung. — We received your cancellation of the Camvia monthly subscription.">
+  <input type="text" name="_honey" style="display:none">
+
+  <label>Vor- und Nachname *<input name="Name" required autocomplete="name"></label>
+  <label>E-Mail-Adresse (die beim Kauf verwendet wurde) *<input type="email" name="email" required autocomplete="email"></label>
+  <label>Vertrag<input name="Vertrag" value="Camvia Monatsabo (€3,99/Monat)" readonly></label>
+  <label>Bestellnummer oder Lizenzschlüssel (optional)<input name="Bestellnummer / Lizenzschlüssel"></label>
+  <fieldset><legend>Art der Kündigung *</legend>
+    <label class="r"><input type="radio" name="Kündigungsart" value="ordentlich" checked> Ordentliche Kündigung</label>
+    <label class="r"><input type="radio" name="Kündigungsart" value="außerordentlich (fristlos)"> Außerordentliche Kündigung (fristlos)</label>
+  </fieldset>
+  <label>Grund (nur bei außerordentlicher Kündigung)<textarea name="Grund" rows="2"></textarea></label>
+  <fieldset><legend>Zeitpunkt *</legend>
+    <label class="r"><input type="radio" name="Zeitpunkt" value="zum nächstmöglichen Zeitpunkt" checked> Zum nächstmöglichen Zeitpunkt</label>
+    <label class="r"><input type="radio" name="Zeitpunkt" value="zum gewünschten Datum" id="dt"> Zum Datum: <input type="date" name="Datum"></label>
+  </fieldset>
+  <button class="btn big" type="submit">Jetzt kündigen</button>
+  <p class="price-note">Nach dem Absenden erhalten Sie sofort eine Eingangsbestätigung per E-Mail.</p>
+</form>
+
+</div></main>
+
+<footer><div class="wrap">
+  <div>© 2026 Camvia</div>
+  <div><a href="../help/">Help</a><a href="../terms/">License terms</a><a href="../datenschutz/">Datenschutz</a><a href="../impressum/">Impressum</a><a href="../kuendigen/">Verträge hier kündigen</a></div>
+</div></footer>
+</body>
+</html>

@@ -122,3 +122,10 @@ footer a:first-child { margin-left: 0; }
 .doc .todo { background: #3d320f; color: #f2cf6b; padding: 1px 6px; border-radius: 6px; }
 .doc pre { white-space: pre-wrap; background: var(--card); border: 1px solid var(--line); padding: 18px; border-radius: 12px;
            font: 14px/1.55 ui-monospace, Consolas, monospace; color: #c9ced6; }
+
+.price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; max-width: 900px; margin: 0 auto; align-items: stretch; }
+.price-grid .price-card { max-width: none; margin: 0; position: relative; display: flex; flex-direction: column; }
+.price-grid .price-card ul { flex: 1; }
+.price-card.best { border-color: var(--accent, #2f6fed); box-shadow: 0 0 0 1px var(--accent, #2f6fed); }
+.price-card .badge { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: var(--accent, #2f6fed); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 99px; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
