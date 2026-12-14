@@ -1,12 +1,12 @@
 {
-  "version": "1.0.9",
-  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.9/Camvia-Setup-1.0.9.exe",
-  "sha256": "3ceaf289e3d1e842f04865196488c878ecb115690059438687412b1109f3a61f",
-  "size": 163126983,
-  "date": "2026-12-13",
+  "version": "1.0.10",
+  "url": "https://github.com/mohjaafar/camvia/releases/download/v1.0.10/Camvia-Setup-1.0.10.exe",
+  "sha256": "a67899465e80705918ccf7cc7bd2358cfc12bd4ae6511732a31db7d47765da84",
+  "size": 163111790,
+  "date": "2026-12-14",
   "notes": {
-    "en": "New: zoom in / zoom out (Ctrl + / Ctrl − / Ctrl 0). Phones that support it can also zoom with the camera itself — pinch the preview on the phone.",
-    "de": "Neu: Zoom rein / raus (Strg + / Strg − / Strg 0). Handys, die es unterstützen, zoomen auch mit der Kamera selbst — einfach im Vorschaubild auf dem Handy mit zwei Fingern zoomen.",
-    "ar": "جديد: تكبير وتصغير الصورة (Ctrl + / Ctrl − / Ctrl 0). والجوالات التي تدعم ذلك يمكنها التكبير بالكاميرا نفسها — بإصبعين على الصورة في الجوال."
+    "en": "Prepares Camvia for the new monthly plan: the license is re-checked every few hours. Includes zoom in / zoom out from 1.0.9.",
+    "de": "Bereitet Camvia auf das neue Monatsabo vor: die Lizenz wird alle paar Stunden geprüft. Enthält Zoom rein / raus aus 1.0.9.",
+    "ar": "يجهّز البرنامج للاشتراك الشهري الجديد: يُعاد فحص الترخيص كل بضع ساعات. ويتضمن التكبير والتصغير من 1.0.9."
   }
 }
