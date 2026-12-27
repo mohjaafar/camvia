@@ -61,7 +61,7 @@
 
 <script>
 {
-const RELAY = 'https://ntfy.sh';
+let RELAY = 'https://ntfy.sh';
 const I18N = {
   en: { start: 'Start', stop: 'Stop', flip: 'Switch camera', zoom: 'Zoom',
         noLink: 'Open this page by scanning the QR code in the Camvia window on your PC.',
@@ -402,6 +402,11 @@ updateButtons();
   history.replaceState(null, '', location.pathname + location.hash);
   updateButtons();
   setStatus(tr('searching'), 'warn');
+  try {
+    const r = await fetch('../relay.json', { cache: 'no-store' });
+    const u = String((await r.json()).relay || '').replace(/\/+$/, '');
+    if (/^https:\/\/[A-Za-z0-9.-]+(:\d+)?(\/[A-Za-z0-9._\/-]*)?$/.test(u)) RELAY = u;
+  } catch (e) {}
   listen();
 })();
 }
